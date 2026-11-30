@@ -1,6 +1,6 @@
 import os
 
-year = "2025"
+year = "2026"
 nbday = 12
 os.mkdir(year)
 
