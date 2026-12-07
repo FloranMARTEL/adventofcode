@@ -1,5 +1,4 @@
 #parti1
-from itertools import *
 
 
 file = open("inputExemple.txt","r")
@@ -12,6 +11,8 @@ but = []
 
 for d in datalist:
     but.append(d)
+
+from itertools import *
 
 comb = product(but, repeat=3)
 comb = list(comb)
