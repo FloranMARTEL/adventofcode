@@ -9,11 +9,28 @@ datalist = data.split("\n")
 
 pos = dict()
 dep = dict()
+def tt(l):
+    text = ""
+    for dd in l:
+        text+=dd
+    return text 
+    
+import numpy as np
 
 todel = False
 while "X" not in pos:
-    print(len(datalist))
+    #print(len(datalist))
     total = len(datalist)
+    if total == 511:
+        f = open("log.txt","a")
+        f.write(tt([k+"\n" for k in datalist]))
+        n = (max([pos[x][0] for x in pos]),max([pos[x][1] for x in pos]))
+        b = (min([pos[x][0] for x in pos]),min([pos[x][1] for x in pos]))
+        print(n)
+        print(b)
+        print((n[0]-b[0],n[1]-b[1]))
+        print(0)
+        break
     for index in range(total-1,-1,-1):
         d = datalist[index]    
 
@@ -29,7 +46,7 @@ while "X" not in pos:
             dep1 = inst[3]
             dep2 = inst[5]
 
-            if inst[0] in pos and (dep1 in pos and dep2 not in pos):
+            if inst[0] in pos and dep1 in pos:
                 
                 co1 = pos[dep1]
                 co = pos[inst[0]]
@@ -40,7 +57,7 @@ while "X" not in pos:
                 todel = True
 
             
-            if inst[0] in pos and (dep2 in pos and dep1 not in pos):
+            if inst[0] in pos and dep2 in pos:
 
                 co1 = pos[dep2]
                 co = pos[inst[0]]
@@ -59,7 +76,8 @@ while "X" not in pos:
                 todel = True
             
             if dep1 not in pos and dep2 not in pos and inst[0] not in pos:
-                print("no info")
+                pass
+                # print("no info")
 
 
         elif inst[1] == "is" :
@@ -75,7 +93,7 @@ while "X" not in pos:
                 todel = True
 
 
-            elif dep in pos:
+            if dep in pos:
             
                 codep = pos[dep]
                 tr = inst[2].split(",")
@@ -85,8 +103,11 @@ while "X" not in pos:
                 todel = True
 
             if dep not in pos and inst[0] not in pos:
-                print("no info")
+                pass
+                # print("no info")
 
+        else :
+            print("erreur??")
 
         if todel:
             del datalist[index]
