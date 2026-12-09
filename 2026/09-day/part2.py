@@ -1,14 +1,67 @@
 #parti2
 
 file = open("inputExemple.txt","r")
-#file = open("input.txt","r")
+# file = open("input.txt","r")
 data = file.read()
 
 datalist = data.split("\n")
+from copy import deepcopy
 
+def currentmat(mat,path):
+    newmat = deepcopy(mat) 
+
+    for i in range(1,len(path)-1):
+        v = path[i]
+        if newmat[v[0]][v[1]] != "#":
+            ca = None
+            prev = path[i-1]
+            nexte = path[(i+1)%len(path)]
+            prev = toDir4[(prev[0]-v[0],prev[1]-v[1])]
+            nexte = toDir4[(nexte[0]-v[0],nexte[1]-v[1])]
+            dirr = (prev,nexte)
+            if 0 in dirr and 1 in dirr:
+                ca = "7"
+            if 1 in dirr and 2 in dirr:
+                ca = "J"
+            if 2 in dirr and 3 in dirr:
+                ca = "L"
+            if 3 in dirr and 0 in dirr:
+                ca = "F"
+            if 0 in dirr and 2 in dirr:
+                ca = "|"
+            if 1 in dirr and 3 in dirr:
+                ca = "-"
+            
+            if ca == None:
+                ca = "."
+
+            newmat[v[0]][v[1]] = ca
+    newmat[path[0][0]][path[0][1]] = "?"
+    newmat[path[-1][0]][path[-1][1]] = "?"
+    return newmat
+
+def isconnec(graph,setgraph,visited):
+
+    lookat = setgraph.difference(visited)
+
+    que = [next(iter(lookat))]
+    allset = set()
+    while len(que) > 0:
+        q = que.pop()
+        allset.add(q)
+        v = graph[q]
+        v = v.difference(visited)
+        for vi in v:
+            if vi not in allset:
+                que.append(vi)
+    
+    return len(allset) == len(lookat)
+
+
+
+        
 
 mat = []
-
 
 Dir4 = [
     (1,0),
@@ -16,6 +69,13 @@ Dir4 = [
     (-1,0),
     (0,1)
 ]
+
+toDir4 = {
+    (1,0) : 0,
+    (0,-1) : 1,
+    (-1,0) : 2,
+    (0,1) : 3
+}
 
 acc = [
     ["|","L","J"],
@@ -150,6 +210,7 @@ for i in range(len(mat)):
 
 def trouver_cycle_hamiltonien(graphe: dict[int, list[int]]) -> list[int] | None:
     sommets = list(graphe.keys())
+    setgraph = set(graphe.keys())
     n = len(sommets)
     if n == 0:
         return None
@@ -165,9 +226,15 @@ def trouver_cycle_hamiltonien(graphe: dict[int, list[int]]) -> list[int] | None:
 
 
     def rec(chemin,visites):
+
+        # aa = currentmat(mat,chemin)
+
+        if isconnec(graphe,setgraph,visites) == False:
+            return False
         
         while True:
-
+            # aa = currentmat(mat,chemin)
+            
 
             current = chemin[-1]
 
@@ -178,20 +245,64 @@ def trouver_cycle_hamiltonien(graphe: dict[int, list[int]]) -> list[int] | None:
                 if chemin[0] in vt:
                     return chemin
                 else:
+                    print("fini")
                     return False
 
             voisin = list(vt.difference(visites))
+
             if len(voisin) == 1:
+                vt2 = graphe[voisin[0]]
+                dernier = chemin[-1]
+                premier = chemin[0]
+                voisin2 = [v for v in vt2 if v not in visites or v in (dernier,premier)]
+                # voisin2 = list(vt2.difference(set(chemin[:-1])))
+                
+                if current not in voisin2:
+                    return False
+
+                if voisin[0] in visites:
+                    return False
                 chemin.append(voisin[0])
                 visites.add(voisin[0])
             elif len(voisin) ==0:
                 return False
             else:
+                # current2 = chemin[-2]
+                # mydir = (current[0]-current2[0],current[1]-current2[1])
+                # prio = (current[0]+mydir[0],current[1]+mydir[1])
+                # if prio in voisin:
+                #     voisin.remove(prio)
+                #     voisin.insert(0,prio)
+
+                allvois = []
+                found = False
                 for v in voisin:
-                    newpath = chemin+[v]
-                    res = rec(newpath[:],set(list(visites)))
-                    if res != False:
-                        return res
+                    vt2 = graphe[v]
+                    dernier = chemin[-1]
+                    premier = chemin[0]
+                    voisin2 = [v for v in vt2 if v not in visites or v in (dernier,premier)]
+                    allvois.append(voisin2)
+                    if len(voisin2) == 2 and current in voisin2:
+                        chemin.append(v)
+                        visites.add(v)
+                        found = True
+                        break
+                
+                if found:
+                    continue
+
+                # //
+                res = False
+                for iii,v in enumerate(voisin):
+                    voisin2 = allvois[iii]
+                    # voisin2 = list(vt2.difference(set(chemin[:-1])))
+                    
+                    if current in voisin2:
+                        if v not in visites:
+                            newpath = chemin+[v]
+                            res = rec(newpath,visites.copy())
+                            if res != False:
+                                return res
 
                 if res == False:
                     break
@@ -204,11 +315,18 @@ def trouver_cycle_hamiltonien(graphe: dict[int, list[int]]) -> list[int] | None:
 
 res = trouver_cycle_hamiltonien(di)
 
+    
+
+newmat = deepcopy(mat) 
+
 for i in range(len(res)):
     v = res[i]
-    if mat[v[0],v[1]] == ".":
+    if newmat[v[0]][v[1]] != "#":
+        ca = None
         prev = res[i-1]
-        nexte = res[i+1]
+        nexte = res[(i+1)%len(res)]
+        prev = toDir4[(prev[0]-v[0],prev[1]-v[1])]
+        nexte = toDir4[(nexte[0]-v[0],nexte[1]-v[1])]
         dirr = (prev,nexte)
         if 0 in dirr and 1 in dirr:
             ca = "7"
@@ -224,19 +342,19 @@ for i in range(len(res)):
             ca = "-"
         
         if ca == None:
-            print("error")
+            ca = "."
 
-        mat[c[0]][c[1]] = ca
+        newmat[v[0]][v[1]] = ca
 
 
 
 s = 0
-for i in range(len(mat)):
-    for j in range(len(mat[i])):
-        if mat[i][j] in (".","#"):
+for i in range(len(newmat)):
+    for j in range(len(newmat[i])):
+        if newmat[i][j] in (".","#"):
             continue
 
-        s += coup[mat[i][j]] * (1+i+1000*j)
+        s += coup[newmat[i][j]] * (1+i+1000*j)
 
 
 print(s)
